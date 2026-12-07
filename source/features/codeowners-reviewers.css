@@ -1,0 +1,28 @@
+.rgh-codeowners-reviewers__content {
+	padding-top: 8px;
+}
+
+.rgh-codeowners-rule + .rgh-codeowners-rule {
+	border-top: 1px solid var(--borderColor-muted);
+	margin-top: 8px;
+	padding-top: 8px;
+}
+
+.rgh-codeowners-rule__owners {
+	display: block;
+	font-weight: 600;
+	overflow-wrap: anywhere;
+}
+
+.rgh-codeowners-rule__paths {
+	list-style: none;
+	margin: 4px 0 0;
+	padding: 0;
+}
+
+.rgh-codeowners-rule__paths li {
+	font-family: var(--fontStack-monospace, monospace);
+	font-size: 12px;
+	overflow-wrap: anywhere;
+	padding-top: 4px;
+}
