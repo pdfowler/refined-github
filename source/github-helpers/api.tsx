@@ -81,7 +81,7 @@ const assertCurrentUser = onetime(async (): Promise<void> => {
 		throw new RefinedGitHubApiError(
 			'API call blocked.',
 			`Your token belongs to "${currentTokenUser}" but you are logged in as "${loggedInUser}".`,
-			'Update your token in the Refined GitHub options.',
+			'Update your token in the Enhanced GitHub options.',
 		);
 	}
 });
@@ -178,7 +178,7 @@ const v3uncached = async (
 		method,
 		body: body && JSON.stringify(body),
 		headers: {
-			'user-agent': 'Refined GitHub',
+			'user-agent': 'Enhanced GitHub',
 			accept: 'application/vnd.github.v3+json',
 			...headers,
 			...personalToken && {Authorization: `token ${personalToken}`},
@@ -297,7 +297,7 @@ const v4uncached = async (
 
 	const response = await fetch(api4, {
 		headers: {
-			'user-agent': 'Refined GitHub',
+			'user-agent': 'Enhanced GitHub',
 			'Content-Type': 'application/json',
 			Authorization: `bearer ${personalToken}`,
 		},

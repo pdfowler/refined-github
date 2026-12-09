@@ -3,7 +3,7 @@ import SwiftUI
 @main
 struct AppMain: App {
 	var body: some Scene {
-		WindowIfMacOS(Text("Refined GitHub"), id: "main") {
+		WindowIfMacOS(Text("Enhanced GitHub"), id: "main") {
 			MainScreen()
 		}
 		#if os(macOS)
@@ -16,13 +16,8 @@ struct AppMain: App {
 				Link(
 					"Website",
 					systemImage: "safari",
-					destination: "https://github.com/refined-github/refined-github"
+					destination: "https://github.com/pdfowler/refined-github"
 				)
-				Divider()
-				RateAppLink(appStoreIdentifier: Constants.appStoreIdentifier)
-				if #available(macOS 26, *) {
-					ShareAppLink(appStoreIdentifier: Constants.appStoreIdentifier)
-				}
 			}
 		}
 		#endif

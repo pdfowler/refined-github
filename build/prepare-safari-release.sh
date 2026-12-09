@@ -1,36 +1,17 @@
-#! /bin/bash
+#!/bin/bash
 
-# Automatically exit on error
-set -e
+set -euo pipefail
 
-CONFIG_FILE=./safari/LocalOverrides.xcconfig
+CONFIG_FILE=./safari/Config.xcconfig
+VERSION=$(node -p "JSON.parse(require('node:fs').readFileSync('package.json', 'utf8')).version")
+CURRENT_PROJECT_VERSION=$(sed -n 's/^CURRENT_PROJECT_VERSION = \(.*\)/\1/p' < "$CONFIG_FILE")
+NEXT_PROJECT_VERSION=$((CURRENT_PROJECT_VERSION + 1))
 
-TAG=$(git describe --tags --abbrev=0)
-
-if [[ $(git describe --tags) != "$TAG" ]]; then
-	if [[ $(git status --porcelain) ]]; then
-		echo You’re ahead of the latest tag. Run:
-		echo git checkout "$TAG"
-		echo
-		echo "Proceed anyway? Press any key to continue..."
-		read -n 1 -s
-	fi
-
-	git checkout "$TAG"
-fi
-
-PROJECT_VERSION=$(sed -n 's/^CURRENT_PROJECT_VERSION = \(.*\)/\1/p' < $CONFIG_FILE)
-NEXT_PROJECT_VERSION=$((PROJECT_VERSION + 1))
-
-echo "Will bump the project version" "$PROJECT_VERSION"
-
-trash distribution
 npm run build
-# Quoted to ensure it's treated as a string, not a number, by dot-json
-npx dot-json distribution/manifest.json version '"'$TAG'"' --json
+npx dot-json distribution/manifest.json version "\"$VERSION\"" --json
 
-sed -i '' '/MARKETING_VERSION/d' $CONFIG_FILE
-sed -i '' '/CURRENT_PROJECT_VERSION/d' $CONFIG_FILE
+sed -i '' '/MARKETING_VERSION/d' "$CONFIG_FILE"
+sed -i '' '/CURRENT_PROJECT_VERSION/d' "$CONFIG_FILE"
 
-echo "MARKETING_VERSION = $TAG" >> $CONFIG_FILE
-echo "CURRENT_PROJECT_VERSION = $NEXT_PROJECT_VERSION" >> $CONFIG_FILE
+echo "MARKETING_VERSION = $VERSION" >> "$CONFIG_FILE"
+echo "CURRENT_PROJECT_VERSION = $NEXT_PROJECT_VERSION" >> "$CONFIG_FILE"

@@ -1,28 +1,119 @@
-.rgh-codeowners-reviewers__content {
+.rgh-codeowners-reviewers {
+	border-bottom: 1px solid var(--borderColor-muted, fuchsia);
+	margin-block: 16px;
+	padding-bottom: 16px;
+}
+
+.rgh-codeowners-reviewers__heading {
+	font-size: 12px;
+	font-weight: 600;
+	margin: 0 0 8px;
+}
+
+.rgh-codeowners-reviewers__label,
+.rgh-codeowners-rule__caption {
+	font-size: 12px;
+	font-weight: 600;
+	margin-bottom: 6px;
+}
+
+.rgh-codeowners-reviewers__label {
+	margin-top: 12px;
+}
+
+.rgh-codeowners-routes {
+	font-size: 12px;
+	font-weight: 600;
+}
+
+.rgh-codeowners-route {
+	align-items: center;
+	display: flex;
+	flex-wrap: wrap;
+	gap: 4px;
+}
+
+.rgh-codeowners-owner {
+	background: var(--bgColor-accent-muted, fuchsia);
+	border: 1px solid var(--borderColor-accent-muted, fuchsia);
+	border-radius: 2em;
+	color: var(--fgColor-accent, fuchsia);
+	display: inline-block;
+	font-weight: 600;
+	line-height: 1.4;
+	padding: 1px 7px;
+}
+
+.rgh-codeowners-route__and,
+.rgh-codeowners-route__paren {
+	font-weight: 600;
+}
+
+.rgh-codeowners-route__or {
+	color: var(--fgColor-muted, fuchsia);
+	font-size: 11px;
+	font-weight: 700;
+	margin: 4px 0;
+	text-align: center;
+}
+
+.rgh-codeowners-reviewers__note {
+	color: var(--fgColor-muted, fuchsia);
+	font-size: 11px;
+	margin: 10px 0 0;
+}
+
+.rgh-codeowners-reviewers__rules {
+	border-top: 1px solid var(--borderColor-muted, fuchsia);
+	margin-top: 10px;
 	padding-top: 8px;
 }
 
 .rgh-codeowners-rule + .rgh-codeowners-rule {
-	border-top: 1px solid var(--borderColor-muted);
+	border-top: 1px solid var(--borderColor-muted, fuchsia);
 	margin-top: 8px;
 	padding-top: 8px;
 }
 
-.rgh-codeowners-rule__owners {
-	display: block;
+.rgh-codeowners-rule__summary {
+	color: var(--fgColor-accent, fuchsia);
+	cursor: pointer;
+	font-size: 12px;
 	font-weight: 600;
 	overflow-wrap: anywhere;
+	.rgh-codeowners-owner {
+		margin-inline: 2px;
+	}
 }
 
+.rgh-codeowners-rule__content {
+	font-size: 11px;
+	padding: 6px 0 0 16px;
+}
+
+.rgh-codeowners-rule__caption {
+	color: var(--fgColor-muted, fuchsia);
+	margin: 6px 0 0;
+}
+
+.rgh-codeowners-rule__patterns,
 .rgh-codeowners-rule__paths {
 	list-style: none;
 	margin: 4px 0 0;
 	padding: 0;
+	li {
+		font-family: var(--fontStack-monospace, monospace);
+		overflow-wrap: anywhere;
+		padding-top: 4px;
+	}
 }
 
-.rgh-codeowners-rule__paths li {
-	font-family: var(--fontStack-monospace, monospace);
-	font-size: 12px;
-	overflow-wrap: anywhere;
-	padding-top: 4px;
+.rgh-codeowners-rule__files {
+	margin-top: 8px;
+	summary {
+		color: var(--fgColor-muted, fuchsia);
+		cursor: pointer;
+		font-size: 11px;
+		font-weight: 600;
+	}
 }
