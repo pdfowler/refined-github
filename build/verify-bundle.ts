@@ -4,9 +4,8 @@ import process from 'node:process';
 
 const distribution = 'distribution/assets';
 
-// Update when adding or removing features
-const expectedFeatureFiles = 233; // Includes svelte and gql
-const featureFilesTolerance = 50;
+// Keep this aligned with the focused runtime: CODEOWNERS details and the SPA deduplicator.
+const expectedFeatureFiles = 2;
 const expectedCssFiles = 2;
 
 const files = readdirSync(distribution, {recursive: true, withFileTypes: true})
@@ -22,9 +21,9 @@ if (cssFiles.length !== expectedCssFiles) {
 	errors.push(`Expected ${expectedCssFiles} CSS files, found ${cssFiles.length}: ${cssFiles.join(', ')}`);
 }
 
-if (Math.abs(featureFiles.length - expectedFeatureFiles) > featureFilesTolerance) {
+if (featureFiles.length !== expectedFeatureFiles) {
 	errors.push(
-		`Expected ${expectedFeatureFiles} ± ${featureFilesTolerance} files in features/, found ${featureFiles.length}`,
+		`Expected ${expectedFeatureFiles} files in features/, found ${featureFiles.length}`,
 	);
 }
 

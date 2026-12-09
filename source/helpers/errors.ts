@@ -15,7 +15,7 @@ const {version} = chrome.runtime.getManifest();
 const fineGrainedTokenSuggestion =
 	'Please use a GitHub App, OAuth App, or a personal access token with fine-grained permissions.';
 const preferredMessage =
-	'Refined GitHub does not support per-organization fine-grained tokens. https://github.com/refined-github/refined-github/wiki/Security';
+	'Your token may not have the permissions required for this request. Check its access to this repository.';
 
 // Reads from path like assets/features/NAME.js
 export function parseFeatureNameFromStack(stack: string = new Error('stack').stack!): FeatureId | undefined {
@@ -41,7 +41,7 @@ export function logError(error: Error, featureId?: FeatureId): void {
 	const {message, stack} = error;
 
 	if (message === 'Extension context invalidated.') {
-		warnOnce('ℹ️ Refined GitHub has been disabled or updated. Reload the page');
+		warnOnce('ℹ️ Enhanced GitHub has been disabled or updated. Reload the page');
 		return;
 	}
 
@@ -59,11 +59,11 @@ export function logError(error: Error, featureId?: FeatureId): void {
 	}
 
 	if (message.includes('token')) {
-		console.log('ℹ️ Refined GitHub →', message, '→', id);
+		console.log('ℹ️ Enhanced GitHub →', message, '→', id);
 		return;
 	}
 
-	const newIssueUrl = new URL('https://github.com/refined-github/refined-github/issues/new');
+	const newIssueUrl = new URL('https://github.com/pdfowler/refined-github/issues/new');
 	newIssueUrl.searchParams.set('template', '1_bug_report.yml');
 	newIssueUrl.searchParams.set('title', id ? `\`${id}\` - ${message}` : message);
 	newIssueUrl.searchParams.set('repro', location.href);
@@ -78,7 +78,7 @@ export function logError(error: Error, featureId?: FeatureId): void {
 
 	// Don't change this to `throw Error` because Firefox doesn't show extensions' errors in the console
 	const scope = id ?? (isSafari() ? undefined : 'global'); // Safari masks the stack, so the scope is often unknown
-	console.group(scope ? `❌ Refined GitHub: ${scope}` : '❌ Refined GitHub'); // Safari supports only one parameter
+	console.group(scope ? `❌ Enhanced GitHub: ${scope}` : '❌ Enhanced GitHub'); // Safari supports only one parameter
 	console.log(`📕 ${version} ${isEnterprise() ? 'GHE →' : '→'}`, error); // One parameter improves Safari formatting
 	console.log('🚨 Report issue', newIssueUrl.href);
 	console.groupEnd();

@@ -37,7 +37,7 @@ function warnIfManyStylesheets(): void {
 	}
 
 	highestWarnedCount = styles.size;
-	console.warn(`Refined GitHub selector observer has ${styles.size} active stylesheets`);
+	console.warn(`Enhanced GitHub selector observer has ${styles.size} active stylesheets`);
 }
 
 function createStyle(cssText: string): () => void {

@@ -1,5 +1,0 @@
-query CountExactBugs($query: String!) {
-	search(query: $query, type: ISSUE_ADVANCED, first: 1) {
-		issueCount
-	}
-}
