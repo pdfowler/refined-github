@@ -268,13 +268,12 @@ function renderGroups(groups: CodeownersGroup[], reviewersSection: Element): HTM
 	const avatars = getReviewerAvatars(reviewersSection);
 	return (
 		<section
-			aria-label="CODEOWNERS"
+			aria-label="Required Approvals"
 			data-overview-sidebar-item="true"
 			className="discussion-sidebar-item rgh-codeowners-reviewers"
 		>
-			<h4 className="discussion-sidebar-heading rgh-codeowners-reviewers__heading">CODEOWNERS</h4>
+			<h4 className="discussion-sidebar-heading rgh-codeowners-reviewers__heading">Required Approvals</h4>
 			<div className="rgh-codeowners-reviewers__content">
-				<div className="rgh-codeowners-reviewers__label">Minimum approvals</div>
 				<div className="rgh-codeowners-routes">{renderApprovalRoutes(routes, avatars)}</div>
 				<div className="rgh-codeowners-reviewers__rules">
 					{ownerGroups.map(({owners, rules}) => (

@@ -10,13 +10,6 @@
 	margin: 0 0 8px;
 }
 
-.rgh-codeowners-reviewers__label {
-	font-size: 12px;
-	font-weight: 600;
-	margin-bottom: 6px;
-	margin-top: 12px;
-}
-
 .rgh-codeowners-routes {
 	display: grid;
 	font-size: 12px;
