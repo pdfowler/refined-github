@@ -1,5 +1,6 @@
 import './codeowners-reviewers.css';
 
+import cx from 'clsx';
 import React from 'dom-chef';
 import * as pageDetect from 'github-url-detection';
 import {$, $$, $optional, elementExists} from 'select-dom';
@@ -230,17 +231,26 @@ function renderApprovalRoutes(routes: ApprovalRoute[], avatars: Map<string, stri
 		<React.Fragment>
 			{index > 0 && <div className="rgh-codeowners-route__or">OR</div>}
 			<div className="rgh-codeowners-route">
-				{routes.length > 1 && route.length > 1 && <span className="rgh-codeowners-route__paren">(</span>}
 				{route.map((owner, ownerIndex) => (
-					<React.Fragment>
+					<span
+						className={cx(
+							'rgh-codeowners-route__term',
+							route.length >= 3 && ownerIndex > 0 && 'rgh-codeowners-route__term--continuation',
+						)}
+					>
+						{ownerIndex === 0 && routes.length > 1 && route.length > 1 && (
+							<span className="rgh-codeowners-route__paren">(</span>
+						)}
 						{ownerIndex > 0 && <span className="rgh-codeowners-route__and">AND</span>}
 						<span className="rgh-codeowners-owner rgh-codeowners-owner--route" title={owner}>
 							{avatars.has(owner) && <img src={avatars.get(owner)} alt="" width="20" height="20" />}
 							{ownerLabel(owner)}
 						</span>
-					</React.Fragment>
+						{ownerIndex === route.length - 1 && routes.length > 1 && route.length > 1 && (
+							<span className="rgh-codeowners-route__paren">)</span>
+						)}
+					</span>
 				))}
-				{routes.length > 1 && route.length > 1 && <span className="rgh-codeowners-route__paren">)</span>}
 			</div>
 		</React.Fragment>
 	));
