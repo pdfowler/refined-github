@@ -154,7 +154,7 @@
 		vertical-align: baseline;
 	}
 	.rgh-codeowners-pattern__line {
-		color: var(--fgColor-muted, fuchsia);
+		color: var(--fgColor-accent, fuchsia);
 		margin-left: 2px;
 	}
 	.rgh-codeowners-pattern__count {
