@@ -210,7 +210,22 @@ function ownerLabel(owner: string): string {
 	return owner.replace(/^@[^/]+\//, '').replace(/^@/, '');
 }
 
-function renderApprovalRoutes(routes: ApprovalRoute[]): React.ReactNode {
+function getReviewerAvatars(reviewersSection: Element): Map<string, string> {
+	const avatars = new Map<string, string>();
+	for (const link of $$('a[href*="/teams/"]', reviewersSection)) {
+		const image = $('img', link);
+		const match = /\/orgs\/(?<organization>[^/]+)\/teams\/(?<team>[^/]+)/.exec(
+			new URL(link.href, location.origin).pathname,
+		);
+		if (image && match) {
+			avatars.set(`@${match.groups!.organization}/${match.groups!.team}`, image.src);
+		}
+	}
+
+	return avatars;
+}
+
+function renderApprovalRoutes(routes: ApprovalRoute[], avatars: Map<string, string>): React.ReactNode {
 	return routes.map((route, index) => (
 		<React.Fragment>
 			{index > 0 && <div className="rgh-codeowners-route__or">OR</div>}
@@ -219,7 +234,10 @@ function renderApprovalRoutes(routes: ApprovalRoute[]): React.ReactNode {
 				{route.map((owner, ownerIndex) => (
 					<React.Fragment>
 						{ownerIndex > 0 && <span className="rgh-codeowners-route__and">AND</span>}
-						<span className="rgh-codeowners-owner" title={owner}>{ownerLabel(owner)}</span>
+						<span className="rgh-codeowners-owner rgh-codeowners-owner--route" title={owner}>
+							{avatars.has(owner) && <img src={avatars.get(owner)} alt="" width="20" height="20" />}
+							{ownerLabel(owner)}
+						</span>
 					</React.Fragment>
 				))}
 				{routes.length > 1 && route.length > 1 && <span className="rgh-codeowners-route__paren">)</span>}
@@ -228,8 +246,26 @@ function renderApprovalRoutes(routes: ApprovalRoute[]): React.ReactNode {
 	));
 }
 
-function renderGroups(groups: CodeownersGroup[]): HTMLElement {
+function groupRulesByOwners(groups: CodeownersGroup[]): Array<{owners: string[]; rules: CodeownersGroup[]}> {
+	const grouped = new Map<string, {owners: string[]; rules: CodeownersGroup[]}>();
+	for (const group of groups) {
+		const owners = [...group.owners].toSorted();
+		const key = owners.join('\0');
+		const existing = grouped.get(key);
+		if (existing) {
+			existing.rules.push(group);
+		} else {
+			grouped.set(key, {owners, rules: [group]});
+		}
+	}
+
+	return [...grouped.values()];
+}
+
+function renderGroups(groups: CodeownersGroup[], reviewersSection: Element): HTMLElement {
 	const routes = getMinimumApprovalRoutes(groups);
+	const ownerGroups = groupRulesByOwners(groups);
+	const avatars = getReviewerAvatars(reviewersSection);
 	return (
 		<section
 			aria-label="CODEOWNERS"
@@ -239,32 +275,37 @@ function renderGroups(groups: CodeownersGroup[]): HTMLElement {
 			<h4 className="discussion-sidebar-heading rgh-codeowners-reviewers__heading">CODEOWNERS</h4>
 			<div className="rgh-codeowners-reviewers__content">
 				<div className="rgh-codeowners-reviewers__label">Minimum approvals</div>
-				<div className="rgh-codeowners-routes">{renderApprovalRoutes(routes)}</div>
+				<div className="rgh-codeowners-routes">{renderApprovalRoutes(routes, avatars)}</div>
 				<div className="rgh-codeowners-reviewers__rules">
-					{groups.map(group => (
-						<details className="rgh-codeowners-rule">
-							<summary className="rgh-codeowners-rule__summary">
-								{group.owners.map((owner, index) => (
+					{ownerGroups.map(({owners, rules}) => (
+						<section className="rgh-codeowners-rule">
+							<div className="rgh-codeowners-rule__summary">
+								{owners.map((owner, index) => (
 									<React.Fragment>
 										{index > 0 && <span className="rgh-codeowners-rule__or">OR</span>}
 										<span className="rgh-codeowners-owner" title={owner}>{ownerLabel(owner)}</span>
 									</React.Fragment>
 								))}
-							</summary>
-							<div className="rgh-codeowners-rule__content">
-								<a href={group.lineUrl}>CODEOWNERS line {group.lineNumber}</a>
-								<div className="rgh-codeowners-rule__caption">Matched CODEOWNERS pattern</div>
-								<ul className="rgh-codeowners-rule__patterns">
-									{group.patterns.map(pattern => <li>{pattern}</li>)}
-								</ul>
-								<details className="rgh-codeowners-rule__files">
-									<summary>Changed files ({group.paths.length})</summary>
-									<ul className="rgh-codeowners-rule__paths">
-										{group.paths.map(path => <li>{path}</li>)}
-									</ul>
-								</details>
 							</div>
-						</details>
+							<div className="rgh-codeowners-rule__patterns">
+								{rules.map(group => group.patterns.map(pattern => (
+									<details className="rgh-codeowners-pattern">
+										<summary>
+											<code>{pattern}</code>
+											<span className="rgh-codeowners-pattern__count">
+												({group.paths.length} {group.paths.length === 1 ? 'file' : 'files'})
+											</span>
+										</summary>
+										<div className="rgh-codeowners-pattern__meta">
+											<a href={group.lineUrl}>CODEOWNERS line {group.lineNumber}</a>
+										</div>
+										<ul className="rgh-codeowners-rule__paths">
+											{group.paths.map(path => <li>{path}</li>)}
+										</ul>
+									</details>
+								)))}
+							</div>
+						</section>
 					))}
 				</div>
 				<p className="rgh-codeowners-reviewers__note">
@@ -292,7 +333,7 @@ async function addCodeownersDisclosure(sidebar: Element): Promise<void> {
 		return;
 	}
 
-	reviewersSection.after(renderGroups(groups));
+	reviewersSection.after(renderGroups(groups, reviewersSection));
 }
 
 function init(signal: AbortSignal): void {
