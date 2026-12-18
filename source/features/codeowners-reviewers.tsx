@@ -80,8 +80,8 @@ async function getCodeownersGroupsFromPageData(conversationNumber: number): Prom
 		isEnabled: boolean;
 		ownershipByPath: Record<string, {
 			owners: string[];
-			ruleLineNumber: number;
-			ruleUrl: string;
+			ruleLineNumber: unknown;
+			ruleUrl: unknown;
 		}>;
 	};
 
@@ -102,6 +102,10 @@ async function getCodeownersGroupsFromPageData(conversationNumber: number): Prom
 
 	const groups = new Map<string, CodeownersGroup>();
 	for (const [path, match] of Object.entries(data.ownershipByPath)) {
+		if (typeof match.ruleUrl !== 'string' || typeof match.ruleLineNumber !== 'number' || match.owners.length === 0) {
+			continue;
+		}
+
 		const lineUrl = new URL(match.ruleUrl, location.origin).href;
 		const existing = groups.get(lineUrl);
 		if (existing) {
