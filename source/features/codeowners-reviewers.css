@@ -51,8 +51,10 @@
 
 .rgh-codeowners-route__and {
 	color: var(--fgColor-muted, fuchsia);
+	display: inline-block;
 	font-size: 11px;
 	font-weight: 700;
+	margin-inline: 4px;
 }
 
 .rgh-codeowners-route .rgh-codeowners-owner--route {
@@ -111,10 +113,10 @@
 
 .rgh-codeowners-rule__or {
 	color: var(--fgColor-muted, fuchsia);
+	display: inline-block;
 	font-size: 11px;
 	font-weight: 700;
-	margin-inline: 4px;
-	padding-inline: 2px;
+	margin-inline: 8px;
 }
 
 .rgh-codeowners-rule__paths {
