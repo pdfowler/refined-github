@@ -238,17 +238,11 @@ function renderApprovalRoutes(routes: ApprovalRoute[], avatars: Map<string, stri
 							route.length >= 3 && ownerIndex > 0 && 'rgh-codeowners-route__term--continuation',
 						)}
 					>
-						{ownerIndex === 0 && routes.length > 1 && route.length > 1 && (
-							<span className="rgh-codeowners-route__paren">(</span>
-						)}
 						{ownerIndex > 0 && <span className="rgh-codeowners-route__and">AND</span>}
 						<span className="rgh-codeowners-owner rgh-codeowners-owner--route" title={owner}>
 							{avatars.has(owner) && <img src={avatars.get(owner)} alt="" width="20" height="20" />}
 							{ownerLabel(owner)}
 						</span>
-						{ownerIndex === route.length - 1 && routes.length > 1 && route.length > 1 && (
-							<span className="rgh-codeowners-route__paren">)</span>
-						)}
 					</span>
 				))}
 			</div>
@@ -287,29 +281,29 @@ function renderGroups(groups: CodeownersGroup[], reviewersSection: Element): HTM
 				<div className="rgh-codeowners-routes">{renderApprovalRoutes(routes, avatars)}</div>
 				<div className="rgh-codeowners-reviewers__rules">
 					{ownerGroups.map(({owners, rules}) => (
-						<section className="rgh-codeowners-rule">
-							<div className="rgh-codeowners-rule__summary">
+						<details className="rgh-codeowners-rule">
+							<summary className="rgh-codeowners-rule__summary">
 								{owners.map((owner, index) => (
 									<React.Fragment>
 										{index > 0 && <span className="rgh-codeowners-rule__or">OR</span>}
 										<span className="rgh-codeowners-owner" title={owner}>{ownerLabel(owner)}</span>
 									</React.Fragment>
 								))}
-							</div>
+							</summary>
 							<div className="rgh-codeowners-rule__patterns">
 								{rules.map(group => group.patterns.map(pattern => (
 									<details className="rgh-codeowners-pattern">
 										<summary>
 											<code>{pattern}</code>
-											<a
-												className="rgh-codeowners-pattern__line"
-												href={group.lineUrl}
-												title={`CODEOWNERS line ${group.lineNumber}`}
-											>
-												:{group.lineNumber}
-											</a>
-											<span className="rgh-codeowners-pattern__count">
-												({group.paths.length} {group.paths.length === 1 ? 'file' : 'files'})
+											<span className="rgh-codeowners-pattern__meta">
+												{group.paths.length} {group.paths.length === 1 ? 'file' : 'files'} - line{' '}
+												<a
+													className="rgh-codeowners-pattern__line"
+													href={group.lineUrl}
+													title={`CODEOWNERS line ${group.lineNumber}`}
+												>
+													{group.lineNumber}
+												</a>
 											</span>
 										</summary>
 										<ul className="rgh-codeowners-rule__paths">
@@ -318,7 +312,7 @@ function renderGroups(groups: CodeownersGroup[], reviewersSection: Element): HTM
 									</details>
 								)))}
 							</div>
-						</section>
+						</details>
 					))}
 				</div>
 				<p className="rgh-codeowners-reviewers__note">
