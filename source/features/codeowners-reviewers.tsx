@@ -301,13 +301,17 @@ function renderGroups(groups: CodeownersGroup[], reviewersSection: Element): HTM
 									<details className="rgh-codeowners-pattern">
 										<summary>
 											<code>{pattern}</code>
+											<a
+												className="rgh-codeowners-pattern__line"
+												href={group.lineUrl}
+												title={`CODEOWNERS line ${group.lineNumber}`}
+											>
+												:{group.lineNumber}
+											</a>
 											<span className="rgh-codeowners-pattern__count">
 												({group.paths.length} {group.paths.length === 1 ? 'file' : 'files'})
 											</span>
 										</summary>
-										<div className="rgh-codeowners-pattern__meta">
-											<a href={group.lineUrl}>CODEOWNERS line {group.lineNumber}</a>
-										</div>
 										<ul className="rgh-codeowners-rule__paths">
 											{group.paths.map(path => <li>{path}</li>)}
 										</ul>

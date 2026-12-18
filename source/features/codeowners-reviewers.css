@@ -149,8 +149,13 @@
 		font-family: var(--fontStack-monospace, monospace);
 	}
 	code,
+	.rgh-codeowners-pattern__line,
 	.rgh-codeowners-pattern__count {
 		vertical-align: baseline;
+	}
+	.rgh-codeowners-pattern__line {
+		color: var(--fgColor-muted, fuchsia);
+		margin-left: 2px;
 	}
 	.rgh-codeowners-pattern__count {
 		color: var(--fgColor-muted, fuchsia);
@@ -158,19 +163,8 @@
 		margin-left: 5px;
 	}
 	.rgh-codeowners-rule__paths {
+		font-size: 11px;
+		margin: 2px 0 4px;
 		padding-left: 16px;
 	}
-}
-
-.rgh-codeowners-pattern__meta {
-	font-size: 10px;
-	margin: 4px 0 0 16px;
-	a {
-		color: var(--fgColor-muted, fuchsia);
-	}
-}
-
-.rgh-codeowners-pattern > .rgh-codeowners-rule__paths {
-	font-size: 11px;
-	margin: 2px 0 4px;
 }
