@@ -3,7 +3,7 @@
 		tag: 'rgh-options',
 		shadow: 'none',
 		props: {
-			host: {
+			domain: {
 				reflect: true,
 				type: 'String',
 			},
@@ -13,228 +13,58 @@
 
 <script lang="ts">
 	import ArchiveIcon from 'octicons-plain-react/Archive';
-	import BugIcon from 'octicons-plain-react/Bug';
-	import FlagIcon from 'octicons-plain-react/Flag';
-	import FlameIcon from 'octicons-plain-react/Flame';
 	import KeyIcon from 'octicons-plain-react/Key';
-	import PaintbrushIcon from 'octicons-plain-react/Paintbrush';
-	import SearchIcon from 'octicons-plain-react/Search';
 	import ZapIcon from 'octicons-plain-react/Zap';
 
 	import DomChef from '../components/dom-chef.svelte';
-	import ActionLink from './action-link.svelte';
-	import BackgroundStatus from './background-status.svelte';
 	import FeatureCount from './feature-count.svelte';
-	import FeatureFinder from './feature-finder.svelte';
 	import FeatureList from './feature-list.svelte';
 	import HandleExpand from './handle-expand.svelte';
 	import Header from './header.svelte';
-	import HotFixes from './hot-fixes.svelte';
-	import RateLink from './rate-link.svelte';
-	import StorageUsage from './storage-usage.svelte';
 	import TokenInputs from './token-inputs.svelte';
-	import VersionInfo from './version-info.svelte';
 
 	const {domain = 'default'} = $props();
-	const enterprise = $derived(domain !== 'default');
-	const optionsStorageKey = $derived.by(() =>
-		domain === 'default' ? 'options' : 'options-' + domain
-	);
-	const host = $derived.by(() => (domain === 'default' ? 'github.com' : domain));
+	const host = $derived(domain === 'default' ? 'github.com' : domain);
 </script>
 
-<Header title="Refined GitHub" withVersion>
+<Header title="Enhanced GitHub" withVersion>
 	<p>
-		Visit the <a href="https://github.com/refined-github/refined-github/wiki"
-		>wiki</a> to learn about debugging and GitHub Enterprise. <a
-			href="https://github.com/refined-github/refined-github/releases#rgh-subscribe"
-		>Subscribe to the releases</a> to follow updates. You can
-		<RateLink>rate Refined GitHub</RateLink> to help others find it. Follow or
-		sponsor <a href="https://github.com/sponsors/fregante">@fregante</a> if
-		Refined GitHub helps you work more efficiently. 🍻
+		Shows which CODEOWNERS rules match changed files in a pull request. It does
+		not determine whether GitHub will allow the pull request to merge; use the
+		merge box for that.
 	</p>
 </Header>
 
 <form id="options-form" class="detail-view-container">
-	<!-- Captures and ignores native enter-to-submit action -->
 	<button type="submit" hidden>Capture Submit</button>
 
-	<BackgroundStatus />
-
 	<HandleExpand>
-		<details id="token">
-			<summary><DomChef as={KeyIcon} /> Personal token</summary>
-			<!-- Keep this URL in sync with welcome.svelte -->
-			<p>
-				You should
-				<a
-					id="personal-token-link"
-					href={`https://${host}/settings/tokens/new?description=Refined%20GitHub&scopes=repo,read:project,workflow&default_expires_at=none`}
-				>
-					generate a token
-				</a>
-				to ensure that every feature works correctly. You can read more about
-				the token on
-				<a href="https://github.com/refined-github/refined-github/wiki/Security"
-				>the wiki.</a>
-			</p>
-			<p><strong>Token-less usage is not officially supported.</strong></p>
-			<TokenInputs {host} />
-		</details>
-	</HandleExpand>
-
-	<HandleExpand>
-		<details id="toggle-all" hidden>
-			<summary><DomChef as={FlagIcon} /> Toggle all features</summary>
-			<p>
-				If you're trying to identify a feature, please use "Identify feature"
-				instead. Refined GitHub only implements lightweight features that are
-				helpful to most people, even if they're tiny improvements. They're meant
-				to "blend in" and fill in the gaps of GitHub's interface.
-			</p>
-			<p>
-				If you want to go through and only select a few improvements, you'll
-				miss out on the best parts of Refined GitHub. Also note that new
-				features will still be enabled by default and that some CSS-only
-				refinements cannot be disabled.
-			</p>
-			<p>
-				<button id="disable-all-features" type="button"
-				>Disable all features</button>
-				<button id="enable-all-features" type="button"
-				>Enable all features</button>
-			</p>
-		</details>
-	</HandleExpand>
-
-	<HandleExpand>
-		<details id="features">
-			<!-- No space, there's a colon after "Features" -->
-			<summary><DomChef as={ZapIcon} />Features<FeatureCount /></summary>
+		<details id="features" open>
+			<summary><DomChef as={ZapIcon} /> Features<FeatureCount /></summary>
 			<FeatureList />
 		</details>
 	</HandleExpand>
 
 	<HandleExpand>
-		<details id="bisect">
-			<summary><DomChef as={SearchIcon} /> Identify feature</summary>
-			<FeatureFinder />
-		</details>
-	</HandleExpand>
-
-	<HandleExpand>
-		<details id="css">
-			<summary><DomChef as={PaintbrushIcon} /> Custom CSS</summary>
-			<p>Like a userstyle, useful to undo unwanted style changes</p>
-
-			<!-- eslint-disable-next-line @html-eslint/require-input-label -->
+		<details id="token">
+			<summary><DomChef as={KeyIcon} /> Optional GitHub token</summary>
 			<p>
-				<textarea
-					class="monospace-field text-code"
-					name="customCss"
-					rows="2"
-					spellcheck="false"
-				></textarea>
+				The CODEOWNERS summary works without a token. Leave this empty unless a
+				future API-backed feature explains why it needs one and which
+				permissions it requires.
 			</p>
-
 			<p>
-				Options storage:
-				<StorageUsage
-					area="sync"
-					item={optionsStorageKey}
-				/>
+				Tokens are stored with settings for this GitHub host. Exported settings
+				include any token you have saved; treat the export file as a secret.
 			</p>
-
-			<p>
-				When the storage is full, the options
-				<a href="https://github.com/fregante/webext-options-sync/issues/27">
-					will stop being saved
-				</a>. If you need to use a lot of CSS, use a dedicated userstyle
-				extension.
-			</p>
-		</details>
-	</HandleExpand>
-
-	<HandleExpand>
-		<ActionLink {enterprise} />
-	</HandleExpand>
-
-	<HandleExpand>
-		<details id="debugging">
-			<summary><DomChef as={BugIcon} /> Debugging</summary>
-
-			<p>
-				<label>
-					<input type="checkbox" name="logging" />
-					Show the features enabled on each page in the console
-				</label>
-			</p>
-
-			<p>
-				<label>
-					<input type="checkbox" name="logHttp" />
-					Log API calls in the console
-				</label>
-			</p>
-
-			<p>
-				Options storage:
-				<StorageUsage area="sync" item={optionsStorageKey} />
-				<br />
-				Cache storage:
-				<StorageUsage area="local" />
-				<br />
-				Refined Github version:
-				<VersionInfo />
-			</p>
-
-			<p>
-				<button id="clear-cache" type="button">Clear cache</button>
-			</p>
-
-			<p>
-				<!-- Native link that looks like a button (to blend in better). Don't @ me -->
-				<button type="submit" form="welcome-page-link">
-					Open welcome page
-				</button>
-			</p>
-
-			<p>
-				<button type="submit" form="graphql-page-link">
-					Open GraphQL tester
-				</button>
-			</p>
-
-			<p>
-				<button id="toggle-all-features" type="button">
-					Toggle all features…
-				</button>
-			</p>
-		</details>
-	</HandleExpand>
-
-	<HandleExpand>
-		<details id="hotfixes">
-			<summary><DomChef as={FlameIcon} /> Hotfixes</summary>
-			<HotFixes {enterprise} />
+			<TokenInputs {host} />
 		</details>
 	</HandleExpand>
 
 	<HandleExpand>
 		<details id="export">
-			<summary><DomChef as={ArchiveIcon} /> Export options</summary>
-
-			<p>
-				You can export and import options across browsers and devices via a JSON
-				file. If you're a GitHub Enterprise user, you will need to export each
-				domain separately.
-			</p>
-
-			<p>
-				<strong>Note</strong> that your options include your access token if
-				provided.
-			</p>
-
+			<summary><DomChef as={ArchiveIcon} /> Import or export settings</summary>
+			<p>Move the feature toggle and token settings between browsers.</p>
 			<p>
 				<button type="button" class="js-export">Export</button>
 				<button type="button" class="js-import">Import</button>
@@ -242,17 +72,3 @@
 		</details>
 	</HandleExpand>
 </form>
-
-<!-- Native link that looks like a button (to blend in better). Don't @ me -->
-<form
-	id="welcome-page-link"
-	action="./welcome.html"
-	method="get"
-	target="_blank"
-></form>
-<form
-	id="graphql-page-link"
-	action="./graphql.html"
-	method="get"
-	target="_blank"
-></form>

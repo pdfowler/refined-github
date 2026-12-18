@@ -1,106 +1,27 @@
 <script lang="ts">
-	import {$$ as querySelectorAll} from 'select-dom';
-
-	import DomChef from '../components/dom-chef.svelte';
-	import {createRghIssueLink, getFeatureUrl} from '../helpers/rgh-links.js';
-
-	const {id, description, screenshot, hotfixIssue}: {
+	const {id, description}: {
 		// eslint-disable-next-line no-undef
 		id: FeatureId;
 		description: string;
-		screenshot?: string | null;
-		hotfixIssue?: string;
 	} = $props();
 
 	const fieldId = $derived(`field-${id}`);
-	let screenshotToggle = $state<HTMLInputElement>();
-
-	function toggleScreenshot(event: MouseEvent): void {
-		if (event.ctrlKey || event.metaKey || event.shiftKey) {
-			return;
-		}
-
-		event.preventDefault();
-
-		if (event.altKey) {
-			// Global batch toggle across all instances
-			const toggles = querySelectorAll('input.screenshot-toggle');
-			for (const toggle of toggles) {
-				toggle.checked = !toggle.checked;
-				toggle.dispatchEvent(new Event('change', {bubbles: true}));
-			}
-		} else if (screenshotToggle) {
-			// Local instance toggle
-			screenshotToggle.checked = !screenshotToggle.checked;
-		}
-	}
 </script>
 
 <input
 	type="checkbox"
-	name={hotfixIssue ? null : `feature:${id}`}
+	name={`feature:${id}`}
 	id={fieldId}
 	class="feature-checkbox"
-	disabled={Boolean(hotfixIssue)}
 >
 <div class="info">
 	<label class="feature-name" for={fieldId}>{id}</label>
-	{#if hotfixIssue}
-		<span class="hotfix-notice">
-			(Disabled due to <DomChef
-				as={() => createRghIssueLink(hotfixIssue, true)}
-			/>)
-		</span>
-	{/if}
-	<a href={getFeatureUrl(id)} class="feature-link">source</a>
-	<input
-		bind:this={screenshotToggle}
-		hidden
-		type="checkbox"
-		class="screenshot-toggle"
-	>
-	{#if screenshot}
-		<a
-			href={screenshot}
-			class="screenshot-link"
-			onclick={toggleScreenshot}
-		>
-			screenshot
-		</a>
-	{/if}
-	<!-- eslint-disable-next-line svelte/no-at-html-tags -->
-	<div class="description">{@html description}</div>
-	{#if screenshot}
-		<img
-			hidden
-			src={screenshot}
-			loading="lazy"
-			class="screenshot"
-			alt={`Screenshot of ${id} feature`}
-		/>
-	{/if}
+	<div class="description">{description}</div>
 </div>
 
 <style>
-	@keyframes blink-border {
-		50% {
-			outline-color: #1f6feb;
-		}
-	}
-
-	input[type='checkbox'] {
-		flex-shrink: 0;
-		scroll-margin-top: 64px;
-	}
-
 	.feature-checkbox:not(:checked) + .info .feature-name {
 		text-decoration: line-through;
-	}
-
-	.feature-checkbox:disabled {
-		&, & + .info {
-			opacity: 50%;
-		}
 	}
 
 	.info {
@@ -109,32 +30,5 @@
 
 	.description {
 		opacity: 80%;
-	}
-
-	.feature-link {
-		margin: 0 0.6em;
-	}
-
-	.screenshot {
-		max-width: 100%;
-		margin-bottom: 2em;
-		border: 1px solid #d1d5da;
-		border-radius: 0.5em;
-		min-width: 2em;
-		min-height: 2em;
-	}
-
-	.screenshot-toggle:checked ~ .screenshot-link {
-		font-style: italic;
-	}
-
-	.screenshot-toggle:checked ~ .screenshot {
-		display: block;
-	}
-
-	/* Svelte can't find the "a" so it will report it as missing */
-	:global(.hotfix-notice),
-	:global(.hotfix-notice a) {
-		color: var(--rgh-red);
 	}
 </style>

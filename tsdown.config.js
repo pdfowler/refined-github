@@ -23,8 +23,6 @@ const noise = new Set([
 
 const js = [
 	'./source/options.tsx',
-	'./source/welcome.svelte',
-	'./source/graphql.svelte',
 	'./source/refined-github.ts',
 	'./source/content-script.js', // Entry-point only, not evaluated
 	'./source/background.ts',

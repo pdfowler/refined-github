@@ -1,9 +1,0 @@
-.rgh-low-quality-comment {
-	#issue-timeline:not(.rgh-unhide-low-quality-comments) & {
-		display: none;
-	}
-
-	[data-timeline-event-id] {
-		border-color: var(--rgh-red, fuchsia);
-	}
-}

@@ -1,11 +1,8 @@
 import SwiftUI
 import SafariServices
-import StoreKit
 
 struct MainScreen: View {
-	@Environment(\.requestReview) private var requestReview
 	@Environment(\.scenePhase) private var scenePhase
-	@AppStorage("hasRequestedReview") private var hasRequestedReview = false
 	@State private var isEnabled = false
 
 	var body: some View {
@@ -16,7 +13,7 @@ struct MainScreen: View {
 					.scaledToFit()
 					.frame(height: 140)
 					.accessibilityHidden(true)
-				Text("Refined GitHub")
+				Text("Enhanced GitHub")
 					.font(.largeTitle.bold())
 					#if os(macOS)
 					.padding(.top, 8)
@@ -35,7 +32,7 @@ struct MainScreen: View {
 				}
 				.buttonStyle(.borderedProminent)
 				.controlSize(.large)
-				Link("Does the extension not show up?", destination: "https://github.com/refined-github/refined-github/issues/4216#issuecomment-817097886")
+				Link("Project and setup help", destination: "https://github.com/pdfowler/refined-github")
 					.controlSize(.small)
 			}
 			#else
@@ -50,10 +47,8 @@ struct MainScreen: View {
 				.controlSize(.large)
 				.font(.title3.weight(.medium))
 			} else {
-				Link("Get Started", destination: URL(string: "x-safari-https://refined-github.github.io/ios/enable.html")!)
-					.buttonStyle(.borderedProminent)
-					.controlSize(.large)
-					.font(.title3.weight(.medium))
+				Text("Enable Enhanced GitHub in Safari Settings to use it on GitHub.")
+					.multilineTextAlignment(.center)
 			}
 			#endif
 		}
@@ -73,7 +68,6 @@ struct MainScreen: View {
 			.padding(.horizontal)
 		}
 		.task {
-			requestReviewIfNeeded()
 			await updateExtensionStatus()
 		}
 		.onChange(of: scenePhase) {
@@ -161,18 +155,6 @@ struct MainScreen: View {
 		}
 	}
 	#endif
-
-	private func requestReviewIfNeeded() {
-		guard
-			!SSApp.isFirstLaunch,
-			!hasRequestedReview
-		else {
-			return
-		}
-
-		requestReview()
-		hasRequestedReview = true
-	}
 }
 
 #Preview {

@@ -1,4 +1,6 @@
 {
+	"name": "enhanced-github",
+	"version": "0.1.0",
 	"private": true,
 	"type": "module",
 	"engines": {
@@ -16,10 +18,10 @@
 		"format:check": "dprint check",
 		"lint": "eslint .",
 		"new": "bash build/new-feature.sh",
-		"pack:safari": "xcodebuild -project 'safari/Refined GitHub.xcodeproj' -scheme 'Refined GitHub' -destination 'platform=macOS'",
+		"pack:safari": "xcodebuild -project 'safari/Refined GitHub.xcodeproj' -scheme 'Enhanced GitHub' -destination 'platform=macOS'",
 		"prepare:safari": "bash build/prepare-safari-release.sh",
 		"start": "npm run watch",
-		"test": "run-p vitest lint:* build:* --continue-on-error",
+		"test": "run-p vitest lint build:* --continue-on-error",
 		"watch": "run-p watch:* --continue-on-error",
 		"watch:svelte": "svelte-check --watch --preserveWatchOutput",
 		"watch:typescript": "tsc --noEmit --watch --preserveWatchOutput",
@@ -152,7 +154,7 @@
 			"firefoxProfile": "./test/web-ext-profile",
 			"chromiumProfile": "./test/web-ext-profile",
 			"startUrl": [
-				"https://github.com/refined-github/refined-github/issues?q=is%3Aissue+is%3Aopen+sort%3Aupdated-desc"
+				"https://github.com/pdfowler/refined-github/pull/1"
 			]
 		}
 	}

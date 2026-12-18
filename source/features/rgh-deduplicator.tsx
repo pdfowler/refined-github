@@ -2,7 +2,6 @@ import React from 'dom-chef';
 import {$optional} from 'select-dom';
 
 import features from '../feature-manager.js';
-import {_} from '../helpers/hotfix.js';
 
 /*
 When navigating back and forth in history, GitHub will preserve the DOM changes;
@@ -20,10 +19,13 @@ void features.add('rgh-deduplicator', {
 		$optional('has-rgh')?.remove();
 
 		// These containers only appear on some pages
-		$optional(_`#js-repo-pjax-container, #js-pjax-container`)?.append(<has-rgh />);
+		$optional([
+			'#js-repo-pjax-container', // Legacy PJAX repository container
+			'#js-pjax-container', // Legacy PJAX page container
+		])?.append(<has-rgh />);
 
 		// https://github.com/refined-github/refined-github/issues/4567
-		$optional(_`turbo-frame`)?.append(<has-rgh-inner />);
+		$optional('turbo-frame')?.append(<has-rgh-inner />);
 	},
 });
 

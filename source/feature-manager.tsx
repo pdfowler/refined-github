@@ -1,31 +1,20 @@
 /* eslint-disable no-await-in-loop -- Event loops */
-import React from 'dom-chef';
 import domLoaded from 'dom-loaded';
 import * as pageDetect from 'github-url-detection';
 import oneEvent from 'one-event';
 import {elementExists} from 'select-dom';
-import stripIndent from 'strip-indent';
 import {assertError} from 'ts-extras';
 import type {Arrayable, Promisable} from 'type-fest';
 import {isWebPage} from 'webext-detect';
-import {messageRuntime} from 'webext-msg';
 
 import {expectToken} from './github-helpers/github-token.js';
 import asyncForEach from './helpers/async-for-each.js';
-import bisectFeatures from './helpers/bisect.js';
 import {catchErrors, disableErrorLogging, logError} from './helpers/errors.js';
 import {getFeatureId, listenToAjaxedLoad, log, shortcutMap} from './helpers/feature-helpers.js';
 import {isFeaturePrivate, type RunConditions, shouldFeatureRun} from './helpers/feature-utils.js';
-import {
-	applyStyleHotfixes,
-	brokenFeatures,
-	brokenFeaturesAsOptions,
-	preloadSyncLocalStrings,
-} from './helpers/hotfix.js';
 import ArrayMap from './helpers/map-of-arrays.js';
 import waitFor from './helpers/wait-for.js';
 import optionsStorage, {isFeatureDisabled, type RghOptions} from './options-storage.js';
-import {contentScriptToggle} from './options/reload-without.js';
 
 type FeatureInitResult = void | false;
 type FeatureInit = (signal: AbortSignal) => Promisable<FeatureInitResult>;
@@ -60,6 +49,7 @@ type FeatureLoader = RunConditions & {
 };
 
 const currentFeatureControllers = new ArrayMap<FeatureId, AbortController>();
+const extensionMarkerAttribute = 'enhanced-github';
 
 function unloadAll(): void {
 	for (const feature of currentFeatureControllers.values()) {
@@ -79,21 +69,7 @@ const globalReady = new Promise<RghOptions>(async resolve => {
 
 	listenToAjaxedLoad();
 
-	const [options, willLoadContentScripts, localHotfixes, bisectedFeatures] = await Promise.all([
-		optionsStorage.getAll(),
-		contentScriptToggle.get(),
-		brokenFeatures.getCached(), // Cached first, they're fetched asynchronously down below
-		bisectFeatures(),
-		preloadSyncLocalStrings(),
-	]);
-
-	if (!willLoadContentScripts) {
-		await contentScriptToggle.remove();
-		const message = 'Refined GitHub: scripts were disabled for this load, but CSS can’t be disabled this way.';
-		console.warn(message);
-		alert(message);
-		return;
-	}
+	const options = await optionsStorage.getAll();
 
 	log.setup(options);
 
@@ -103,41 +79,15 @@ const globalReady = new Promise<RghOptions>(async resolve => {
 		return;
 	}
 
-	if (elementExists('[refined-github]')) {
-		console.warn(stripIndent(`
-			Refined GitHub has been loaded twice. This may be because:
-
-			• You loaded the developer version, or
-			• The extension just updated
-
-			If you see this at every load, please open an issue mentioning the browser you're using and the URL where this appears.
-		`));
+	if (elementExists(`[${extensionMarkerAttribute}]`)) {
+		console.warn('Enhanced GitHub loaded twice on this page.');
 		return;
 	}
 
-	document.documentElement.setAttribute('refined-github', '');
-
-	// Request in the background page to avoid showing a 404 request in the console
-	// https://github.com/refined-github/refined-github/issues/6433
-	void messageRuntime<string>({getStyleHotfixes: true}).then(applyStyleHotfixes);
-
-	if (options.customCss.trim().length > 0) {
-		// Review #5857 and #5493 before making changes
-		document.head.append(<style>{options.customCss}</style>);
-	}
-
-	if (bisectedFeatures) {
-		Object.assign(options, bisectedFeatures);
-	} else {
-		// Use cached first
-		Object.assign(options, brokenFeaturesAsOptions(localHotfixes));
-
-		// Asynchronously fetch the rest, if expired
-		void brokenFeatures.get();
-	}
+	document.documentElement.setAttribute(extensionMarkerAttribute, '');
 
 	if (elementExists('body.logged-out')) {
-		console.warn('Refined GitHub is only expected to work when you’re logged in to GitHub. Errors will not be shown.');
+		console.warn('Enhanced GitHub is intended for signed-in GitHub users. Errors are suppressed while signed out.');
 		disableErrorLogging();
 	} else {
 		catchErrors();

@@ -1,14 +1,14 @@
 {
 	"$schema": "https://json.schemastore.org/chrome-manifest",
-	"name": "Refined GitHub",
-	"version": "0.0.0",
-	"description": "Simplifies the GitHub interface and adds useful features",
-	"homepage_url": "https://github.com/refined-github/refined-github",
+	"name": "Enhanced GitHub",
+	"version": "0.1.0",
+	"description": "Shows minimum approval options from matched CODEOWNERS rules in pull requests",
+	"homepage_url": "https://github.com/pdfowler/refined-github",
 	"manifest_version": 3,
 	"minimum_chrome_version": "140",
 	"browser_specific_settings": {
 		"gecko": {
-			"id": "{a4c4eda4-fb84-4a84-b4a1-f7c1cbf2a1ad}",
+			"id": "enhanced-github@pdfowler.github.io",
 			"strict_min_version": "133.0",
 			"data_collection_permissions": {
 				"required": ["none"]
@@ -22,22 +22,16 @@
 		}
 	},
 	"permissions": [
-		"storage",
-		"scripting",
-		"contextMenus",
-		"activeTab",
-		"alarms"
+		"storage"
 	],
 	"host_permissions": [
 		"https://github.com/*",
 		"https://api.github.com/*"
 	],
 	"action": {
+		"default_title": "Enhanced GitHub",
 		"default_icon": "assets/icon.png"
 	},
-	"optional_host_permissions": [
-		"*://*/*"
-	],
 	"icons": {
 		"128": "assets/icon.png"
 	},
@@ -52,10 +46,7 @@
 	"content_scripts": [
 		{
 			"run_at": "document_start",
-			"matches": [
-				"https://github.com/*",
-				"https://gist.github.com/*"
-			],
+			"matches": ["https://github.com/*"],
 			"exclude_matches": [
 				"https://*/login/*"
 			],
@@ -70,7 +61,7 @@
 	"web_accessible_resources": [
 		{
 			"resources": ["assets/*"],
-			"matches": ["https://*/*"]
+			"matches": ["https://github.com/*"]
 		}
 	]
 }
